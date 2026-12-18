@@ -50,6 +50,28 @@ button,input,select{background:white;color:#264858;border-color:#ccdde1}input::p
 .name{background:linear-gradient(110deg,#e5f5f3,#f2f8fa)}.name span{color:#30666b}.name small{color:#e9961b}.name small span{color:#54707c}
 .skills{color:#2d4c59;background:#f5f9fa;border-bottom:1px solid #e4edef}.skills div+div{border-color:#d6e3e5}.bottom button:first-child{color:#4c6976}.focus{border-color:#009980}
 #toast{background:#075c54;color:white}#boot{background:white;color:#153441}#boot p{color:#476571}#boot .track{background:#dcecea}#boot .track:before{background:#008575}#boot svg path:first-child{stroke:#008575}#boot svg path:last-child{stroke:#183340}
+article .grid{grid-template-columns:repeat(auto-fit,minmax(min(359px,100%),1fr))}
+article .grid:has(.unit:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid .unit{border-radius:12px;border-color:#cfdce2;box-shadow:0 2px 5px #102d4108}
+.grid .unit.focus{border-color:#00997d}
+.headcard{position:relative;overflow:hidden;background:linear-gradient(110deg,#0e283c,#0a1f34 65%,#1e3b4c);color:white;border-bottom:2px solid #f6bd65;padding:9px 13px 6px;display:grid;gap:3px;min-height:78px;align-content:center}
+.headcard .portrait{top:50%;transform:translateY(-50%);mask-image:linear-gradient(90deg,transparent,#000 17%,#000 82%,transparent)}
+.statsline,.controls{display:flex;align-items:center;gap:10px;position:relative;line-height:1.2}
+.lvl{font-size:14px;padding:4px 13px;background:#ffca7a;color:#182d3e;border-radius:5px;white-space:nowrap}
+.model{font-size:21px}.stars{color:#ffcb6a;font-size:17px;letter-spacing:1px;white-space:nowrap}.stars span{color:#8ba3b3}
+.controls{gap:6px}.controls b{font-size:14px;color:#f1f7fb;margin-right:8px;white-space:nowrap}
+.controls button{min-height:26px;padding:3px 7px;font-size:12px;border:1px solid #416075;color:#c8e8ee;background:#17374b}.controls button:hover{background:#255771;color:white}
+.unit .mods{grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding:10px 3px 11px}
+.unit .mods>div{display:flex;flex-direction:column;align-items:center;justify-content:start;text-align:center;gap:6px;position:relative}
+.unit .mods>div+div:before{content:"";position:absolute;left:0;top:8%;height:60%;width:1px;background:#e3ebee}
+.unit .mods strong{font-size:clamp(11px,2.85cqw,14px);font-weight:600;color:#203747;line-height:1.25;word-break:keep-all}
+.unit .icon{width:min(13cqw,65px);height:min(13cqw,65px);position:relative;background-size:1200% auto;border-radius:6px}
+.icon b{position:absolute;right:-2px;bottom:-2px;border-radius:50%;background:#102637;color:white;border:1.5px solid white;font:700 clamp(10px,2.75cqw,13px)/1 Arial;display:grid;place-items:center;min-width:1.7em;height:1.7em;font-style:normal}
+@container(max-width:407px){.headcard{padding-left:10px}.statsline{gap:7px}.model{font-size:18px}.lvl{font-size:13px;padding:4px 9px}.stars{font-size:15px;letter-spacing:0}.headcard .portrait{right:-5px;transform:translateY(-50%) scale(.86);transform-origin:right center}.controls b{font-size:13px;margin-right:1px}.controls button{padding:3px 6px}}
+@container(max-width:345px){.headcard .portrait{transform:translateY(-50%) scale(.69)}.controls{gap:4px}.controls b{font-size:12px}.controls button{padding:3px 5px}.unit .mods strong{font-size:10px;letter-spacing:-.45px}.unit .mods{padding-inline:0}}
+@container(max-width:303px){.unit .mods strong{font-size:9px;letter-spacing:-.6px}.headcard .portrait{transform:translateY(-50%) scale(.59)}.model{font-size:16px}.stars{font-size:13px}.controls button{padding:3px 4px}.controls b{letter-spacing:-.3px}}
+@media(max-width:1080px){article .grid:has(.unit:nth-child(3)){grid-template-columns:repeat(2,minmax(0,1fr))}article .grid .unit:nth-child(3){grid-column:1/-1}}
+@media(max-width:760px){article .grid:has(.unit:nth-child(3)),article .grid{grid-template-columns:1fr}article .grid .unit:nth-child(3){grid-column:auto}}
 </style>
 <body>
 <div id="boot"><div>
@@ -101,7 +123,17 @@ function choose(n){stage=n;$('limit').innerHTML='<option value="99">不限等级
 function reset(){solo=false;car='';$('query').value='';$('limit').value=99;$('sort').selectedIndex=0;render()}
 function textOf(t){return t.car+' '+(alias[t.car]||'')+' '+cars[t.car].names.join(' ')+' '+t.ids.map(i=>names[i]).join(' ')}
 function unit(t,r,j,focus){
-return '<section class="unit '+(focus?'focus':'')+'"><div class="name"><i class="portrait" role="img" aria-label="'+t.car+'" style="background-position:-'+cars[t.car].pos[0]+'px -'+cars[t.car].pos[1]+'px"></i><div><b>'+t.car+'</b>　<span>Lv. '+r.level+'</span><br><small>'+('★'.repeat(t.stars))+'<span style="opacity:.32">'+('☆'.repeat(5-t.stars))+'</span></small></div></div><div class="skills">'+t.s.map((v,i)=>'<div>'+cars[t.car].names[i]+'<b>'+v+' 级</b></div>').join('')+'</div><div class="mods">'+t.ids.map((id,i)=>'<div><i class="icon" style="background-position:-'+t.tile[i]%12*40+'px -'+Math.floor(t.tile[i]/12)*40+'px"></i><strong>'+(names[id].includes($('query').value.trim())&&$('query').value.trim()?'<mark>'+names[id]+'</mark>':names[id])+'</strong><span>'+t.l[i]+' 级</span></div>').join('')+'</div><div class="bottom"><button onclick="original(\''+t.key+'\')">查看原图 ↗</button><button onclick="copyBuild('+r.rank+','+j+')">复制配装</button></div></section>'}
+const tip=t.s.map((v,i)=>cars[t.car].names[i]+' '+v+' 级').join(' · ')
+return `<section class="unit ${focus?'focus':''}">
+<div class="headcard">
+<i class="portrait" role="img" aria-label="${t.car}" style="background-position:-${cars[t.car].pos[0]}px -${cars[t.car].pos[1]}px"></i>
+<div class="statsline"><b class="lvl">${r.level} 级</b><b class="model">${t.car}</b><span class="stars" role="img" aria-label="${t.stars}星" title="${t.stars} 星">${'★'.repeat(t.stars)}<span>${'☆'.repeat(5-t.stars)}</span></span></div>
+<div class="controls"><b title="${tip}" aria-label="${tip}">技能　${t.s.join(' / ')}</b><button onclick="original('${t.key}')" aria-label="查看${t.car}原图">原图</button><button onclick="copyBuild(${r.rank},${j})" aria-label="复制${t.car}配装">复制</button></div>
+</div>
+<div class="mods">${t.ids.map((id,i)=>`<div title="${names[id]} ${t.l[i]} 级"><i class="icon" style="background-position:${t.tile[i]%12*100/11}% ${Math.floor(t.tile[i]/12)*100/13}%" role="img" aria-label="${t.l[i]}级"><b>${t.l[i]}</b></i><strong>${names[id].includes($('query').value.trim())&&$('query').value.trim()?'<mark>'+names[id]+'</mark>':names[id]}</strong></div>`).join('')}</div>
+</section>`
+}
+
 function render(){
 let a=rows.filter(r=>r.stage==stage),all=a.flatMap(r=>r.teams),stats=count(all.map(t=>t.car)),q=$('query').value.trim(),match=t=>(!car||t.car==car)&&textOf(t).includes(q)
 $('tabs').innerHTML=[9,10].map(x=>'<button class="'+(stage==x?'on':'')+'" onclick="choose('+x+')">'+x+' 级榜</button>').join('')
