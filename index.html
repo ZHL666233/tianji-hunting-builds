@@ -10,9 +10,48 @@
 #notice[open] summary:after{content:'收起 －'}
 #notice p{margin:9px 0;line-height:1.8}#notice a,footer a{color:#006c60;text-underline-offset:3px}
 @media(max-width:600px){#notice{padding:10px 12px;font-size:12px}#notice summary span{order:3;flex-basis:100%}}
+
+#boot{position:fixed;inset:0;display:grid;place-items:center;z-index:100;background:radial-gradient(ellipse at 50% 35%,#143950,#091d30 75%);color:white;text-align:center;padding:20px}
+#boot svg{display:block;margin:0 auto 16px}
+#boot h2{font-size:23px;letter-spacing:1px;margin:0}
+#boot p{font-size:14px;color:#bcdae5;margin:10px 0}
+#boot .track{margin:22px auto 0;width:min(228px,70vw);height:4px;border-radius:4px;overflow:hidden;background:#28475b}
+#boot .track:before{content:"";display:block;height:100%;width:45%;border-radius:4px;background:#65ecc9;animation:sweep 1.2s ease-in-out infinite alternate}
+#boot button{margin-top:16px;color:#093b38;background:#77ebcf;border:0}
+@keyframes sweep{to{transform:translateX(123%)}}
+@media(prefers-reduced-motion:reduce){#boot .track:before{animation:none;width:100%}}
+html:has(#boot){overflow:hidden}
 </style>
-<header><div><img id="logo"><small>代号星火　/　开荒资料库</small><div class="row" id="tabs"></div></div></header>
-<main><section class="hero"><img id="hero"><div><b>FIELD NOTES　 /　 01</b><h1>狩猎资质配装榜</h1><span id="brief"></span></div></section>
+<body>
+<div id="boot"><div>
+<svg width="58" height="62" viewBox="0 0 60 64" aria-hidden="true"><path fill="none" stroke="#65ecc9" stroke-width="3" d="M30 3 56 18V46L30 61 4 46V18Z"/><path fill="none" stroke="#fff" stroke-width="4" d="M15 22l15 10 15-10M15 33l15 10 15-10"/></svg>
+<h2>天机 · 狩猎资质配装榜</h2>
+<div role="status" aria-live="polite"><p id="bootMsg">正在加载榜单和配装图片…</p></div>
+<div class="track" aria-hidden="true"></div>
+<button hidden id="reloadPage" onclick="location.reload()">重新加载</button>
+<noscript>请启用 JavaScript 后重新打开网页。</noscript>
+</div></div>
+<script>
+const bootEl=document.getElementById('boot')
+function bootIssue(failed){
+ if(!bootEl.isConnected)return
+ document.getElementById('bootMsg').textContent=failed?'榜单加载失败，请刷新重试。':'加载时间较长，仍在尝试…'
+ document.getElementById('reloadPage').hidden=false
+ if(failed)bootEl.querySelector('.track').hidden=true
+}
+const slowBoot=setTimeout(()=>bootIssue(false),12000)
+function bootError(){clearTimeout(slowBoot);bootIssue(true)}
+window.addEventListener('error',bootError)
+function bootReady(){
+ const imgs=[...document.querySelectorAll('#logo,#hero,article:first-child img')]
+ const ready=Promise.allSettled(imgs.map(im=>im.decode?.()))
+ Promise.race([ready,new Promise(done=>setTimeout(done,1600))]).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  clearTimeout(slowBoot);window.removeEventListener('error',bootError);bootEl.remove()
+ })))
+}
+</script>
+<header inert><div><img id="logo"><small>代号星火　/　开荒资料库</small><div class="row" id="tabs"></div></div></header>
+<main inert><section class="hero"><img id="hero"><div><b>FIELD NOTES　 /　 01</b><h1>狩猎资质配装榜</h1><span id="brief"></span></div></section>
 <details id="notice"><summary><b>非官方玩家整理</b><span>2026.12.18 榜单快照 · 出场次数不代表胜率，配装仅供参考。</span></summary>
 <p><b>数据来源与范围</b>　根据《代号星火》内测服游戏内的狩猎资质榜及载具详情整理。9 级收录前 20 名，10 级收录采集时可见的全部 3 名。本站由玩家独立制作，与游戏官方无隶属或合作关系，数据不会实时更新。</p>
 <p><b>怎样读榜</b>　等级取获得资质时的等级，用时取榜单显示的累计用时，并非单场战斗时长。每条上榜记录算一套阵容，机甲按榜单顺序展示。“单机”指该记录只展示一台机甲。常用模组的分母为符合筛选条件的机甲数。榜单没有记录操作过程、换车波次或失败次数。</p>
@@ -52,5 +91,5 @@ function original(key){let t=rows.flatMap(r=>r.teams).find(t=>t.key==key);$('pt'
 async function copyBuild(rank,j){
 let r=rows.find(x=>x.stage==stage&&x.rank==rank),txt='【天机出品】狩猎资质 '+stage+' 级榜 #'+rank+' · '+r.level+' 级通关\n'+r.teams.filter((_,i)=>j==null||i==j).map(t=>t.car+' '+t.stars+'星　技能 '+t.s.join('/')+'\n'+t.ids.map((id,i)=>names[id]+t.l[i]+'级').join('、')).join('\n')
 try{await navigator.clipboard.writeText(txt);$('toast').hidden=false;$('toast').textContent='已复制，可直接粘贴';clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,1700)}catch{$('pt').textContent='选中文本复制';$('view').innerHTML='<textarea readonly></textarea>';$('view').firstChild.value=txt;$('pop').showModal();$('view').firstChild.select()}}
-$('query').oninput=$('limit').onchange=$('sort').onchange=render;$('clear').onclick=reset;$('solo').onclick=()=>{solo=!solo;render()};choose(9)
+$('query').oninput=$('limit').onchange=$('sort').onchange=render;$('clear').onclick=reset;$('solo').onclick=()=>{solo=!solo;render()};choose(9);document.querySelectorAll("[inert]").forEach(el=>el.removeAttribute("inert"));bootReady()
 </script></html>
